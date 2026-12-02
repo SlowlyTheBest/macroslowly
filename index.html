@@ -1,0 +1,1657 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title></title>
+  <style>
+    :root {
+      --bg: #0a0a0c;
+      --sidebar: #0e0e11;
+      --border: #1c1c21;
+      --surface: #151518;
+      --surface-hover: #1a1a1f;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --dim: #71717a;
+      --faint: #52525b;
+
+      /* Акцентна тема: змінюється з розділу «Налаштування». */
+      --accent-color: #8b5cf6;
+      --accent-hover: #6d28d9;
+      --accent-glow: rgba(139, 92, 246, 0.45);
+      --accent-soft: rgba(139, 92, 246, 0.14);
+      --accent-border: rgba(139, 92, 246, 0.32);
+      --accent-faint: rgba(139, 92, 246, 0.06);
+      --accent-text: #c4b5fd;
+
+      --font: "Segoe UI", "Montserrat", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      color: var(--text);
+      background: var(--bg);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      text-shadow: 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    ::selection { color: #fff; background: var(--accent-border); }
+
+    /* ------------------------------------------------------------- splash */
+
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: var(--bg);
+      opacity: 1;
+      transition: opacity 0.5s ease;
+    }
+
+    .splash.is-hidden { opacity: 0; pointer-events: none; }
+
+    .splash-logo {
+      width: 58px;
+      height: 58px;
+      background: transparent;
+      box-shadow: none;
+      opacity: 0;
+      filter: drop-shadow(0 0 16px var(--accent-glow));
+      animation: splash-appear 0.8s ease 0.12s forwards;
+    }
+
+    .splash-logo svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      animation: splash-pulse 1.6s ease-in-out infinite;
+    }
+
+    .splash-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .splash-title span { color: var(--accent-color); }
+
+    .splash-sub {
+      color: var(--dim);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+    }
+
+    .progress-track {
+      width: 240px;
+      height: 5px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #26262c;
+    }
+
+    .progress-fill {
+      position: relative;
+      width: 0;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-hover), var(--accent-color));
+      box-shadow: 0 0 12px var(--accent-glow);
+      animation: splash-progress 2.85s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .progress-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 55%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+      animation: splash-shimmer 1.1s linear infinite;
+    }
+
+    .progress-label {
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    @keyframes splash-appear {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes splash-pulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px var(--accent-glow)); }
+      50% { transform: scale(1.045); filter: drop-shadow(0 0 24px var(--accent-glow)); }
+    }
+
+    @keyframes splash-progress {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    @keyframes splash-shimmer {
+      from { transform: translateX(-120%); }
+      to { transform: translateX(220%); }
+    }
+
+    /* ----------------------------------------------------------- titlebar */
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+    }
+
+    .titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex: 0 0 48px;
+      height: 48px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      user-select: none;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .logo {
+      flex: 0 0 auto;
+      width: 30px;
+      height: 30px;
+      background: transparent;
+      box-shadow: none;
+      filter: drop-shadow(0 0 8px var(--accent-glow));
+    }
+
+    .logo svg { width: 100%; height: 100%; display: block; }
+
+    .brand-name {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-name span { color: var(--accent-color); }
+
+    /* мовний перемикач видалено */
+    .titlebar-right { display: flex; align-items: center; gap: 10px; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 25px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted);
+      background: #121216;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #71717a;
+    }
+
+    body.is-active .status-badge {
+      color: var(--accent-text);
+      border-color: var(--accent-border);
+      background: var(--accent-faint);
+    }
+
+    body.is-active .status-dot {
+      background: var(--accent-color);
+      box-shadow: 0 0 0 3px var(--accent-soft), 0 0 10px var(--accent-glow);
+    }
+
+    .win-btn {
+      display: grid;
+      place-items: center;
+      width: 29px;
+      height: 29px;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      outline: none;
+      color: var(--muted);
+      background: transparent;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .win-btn:hover {
+      border-color: var(--accent-border);
+      color: var(--accent-text);
+      background: var(--accent-soft);
+    }
+
+    /* -------------------------------------------------------------- layout */
+
+    .main { display: flex; flex: 1; min-height: 0; }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      flex: 0 0 170px;
+      width: 170px;
+      padding-top: 10px;
+      border-right: 1px solid var(--border);
+      background: var(--sidebar);
+    }
+
+    .tab {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 40px;
+      padding: 0 16px;
+      border: 0;
+      outline: none;
+      color: var(--dim);
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .tab:hover { color: var(--text); }
+
+    .tab.active {
+      color: var(--accent-text);
+      background: var(--accent-faint);
+    }
+
+    .tab.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      bottom: 6px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--accent-color);
+    }
+
+    .workspace {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-width: 0;
+      padding: 14px 26px 10px;
+      overflow-y: auto;
+    }
+
+    .view { display: flex; flex: 1; flex-direction: column; gap: 14px; }
+    .view.is-hidden { display: none !important; }
+
+    .workspace-head h2,
+    .settings-head h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .workspace-head p,
+    .settings-head p {
+      margin: 7px 0 0;
+      color: var(--dim);
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    .rows { display: flex; flex-direction: column; gap: 10px; }
+
+    .row {
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr) 96px;
+      align-items: center;
+      gap: 14px;
+      min-height: 44px;
+    }
+
+    .row-label {
+      color: #dcdce3;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .key-field {
+      justify-self: center;
+      width: 200px;
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid #26262c;
+      border-radius: 8px;
+      outline: none;
+      color: var(--text);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .key-field:hover { border-color: #3a3a43; background: var(--surface-hover); }
+    .key-field.is-empty { color: var(--faint); }
+
+    .key-field.is-capturing {
+      border-color: var(--accent-color);
+      color: var(--accent-text);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      animation: capture-pulse 1.1s ease-in-out infinite;
+    }
+
+    .key-field.is-invalid {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .key-field:disabled { opacity: 0.5; cursor: default; }
+
+    .reset-btn {
+      justify-self: end;
+      height: 32px;
+      padding: 0 11px;
+      border: 1px solid #26262c;
+      border-radius: 7px;
+      outline: none;
+      color: var(--muted);
+      background: transparent;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover { border-color: var(--accent-border); color: var(--accent-text); }
+    .reset-btn:disabled { opacity: 0.4; cursor: default; }
+
+    .slider-wrap { display: flex; align-items: center; min-width: 0; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      margin: 0;
+      border-radius: 999px;
+      outline: none;
+      background: linear-gradient(
+        to right,
+        var(--accent-color) var(--fill, 100%),
+        #26262c var(--fill, 100%)
+      );
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #e6ddff;
+      border-radius: 50%;
+      background: var(--accent-color);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #e6ddff;
+      border-radius: 50%;
+      background: var(--accent-color);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .delay-value {
+      justify-self: end;
+      width: 78px;
+      height: 36px;
+      padding: 0 8px;
+      border: 1px solid #26262c;
+      border-radius: 8px;
+      outline: none;
+      color: var(--accent-text);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .delay-value:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .delay-value:disabled { opacity: 0.5; }
+
+    /* ----------------------------------------------------------- settings */
+
+    .settings-grid { display: flex; flex-direction: column; gap: 16px; }
+
+    .settings-label {
+      color: #dcdce3;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .color-options { display: flex; gap: 14px; }
+
+    .color-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 128px;
+      height: 96px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      color: var(--muted);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+    }
+
+    .color-card:hover { border-color: var(--accent-border); }
+
+    .color-card.is-selected {
+      color: var(--text);
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .color-swatch { width: 28px; height: 28px; border-radius: 50%; }
+    .color-card[data-accent="purple"] .color-swatch { background: #8b5cf6; box-shadow: 0 0 16px rgba(139, 92, 246, 0.55); }
+    .color-card[data-accent="red"] .color-swatch { background: #ef4444; box-shadow: 0 0 16px rgba(239, 68, 68, 0.55); }
+    .color-card[data-accent="pink"] .color-swatch { background: #ec4899; box-shadow: 0 0 16px rgba(236, 72, 153, 0.55); }
+
+    .settings-note {
+      color: var(--dim);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    /* ------------------------------------------------------------- footer */
+
+    .footer {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex: 0 0 50px;
+      height: 50px;
+      padding: 0 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .footer-nav {
+      flex: 0 0 auto;
+      padding: 6px 0;
+      border: 0;
+      outline: none;
+      color: var(--dim);
+      background: transparent;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+    }
+
+    .footer-nav:hover,
+    .footer-nav.is-active { color: var(--accent-text); }
+
+    .footer-status {
+      flex: 1;
+      min-width: 0;
+      color: var(--dim);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .footer-right { display: flex; align-items: center; gap: 14px; }
+
+    .save-btn {
+      height: 36px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 8px;
+      outline: none;
+      color: #ffffff;
+      background: var(--accent-color);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    .save-btn:hover { background: var(--accent-hover); }
+
+    .toggle {
+      position: relative;
+      width: 48px;
+      height: 27px;
+      padding: 0;
+      border: 1px solid #2a2a31;
+      border-radius: 999px;
+      outline: none;
+      background: #202026;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #a1a1aa;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .toggle.is-on {
+      border-color: var(--accent-color);
+      background: var(--accent-color);
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    .toggle.is-on .toggle-thumb { transform: translateX(21px); background: #fff; }
+
+    @keyframes capture-pulse {
+      0%, 100% { box-shadow: 0 0 0 3px var(--accent-soft); }
+      50% { box-shadow: 0 0 0 6px var(--accent-faint); }
+    }
+    /* ----------------------------------------------------------- update */
+
+    .update-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 0 0 auto;
+      min-height: 30px;
+      margin: 0 20px;
+      padding: 5px 10px;
+      border: 1px solid var(--accent-border);
+      border-radius: 8px;
+      color: var(--accent-text);
+      background: var(--accent-faint);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .update-banner.is-hidden { display: none; }
+    .update-banner span { flex: 1; min-width: 0; }
+
+    .update-banner button {
+      height: 22px;
+      padding: 0 9px;
+      border: 1px solid var(--accent-border);
+      border-radius: 6px;
+      color: var(--accent-text);
+      background: transparent;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .update-banner button:hover { background: var(--accent-soft); }
+
+    .repo-input {
+      width: 340px;
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      outline: none;
+      color: var(--text);
+      background: var(--input-bg);
+      font-family: inherit;
+      font-size: 12px;
+    }
+
+    .repo-input:focus { border-color: var(--accent-color); }
+
+    .repo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .repo-check {
+      height: 34px;
+      padding: 0 12px;
+      border: 1px solid var(--accent-border);
+      border-radius: 8px;
+      color: var(--accent-text);
+      background: var(--accent-faint);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="splash" id="splash">
+    <div class="splash-logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sGradSplash" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" style="stop-color: var(--accent-color)"/>
+            <stop offset="100%" style="stop-color: var(--accent-hover)"/>
+          </linearGradient>
+        </defs>
+        <rect x="1.6" y="1.6" width="20.8" height="20.8" rx="6" style="stroke: var(--accent-color)" stroke-width="1.35"/>
+        <ellipse cx="12" cy="12" rx="8.4" ry="4.5" transform="rotate(-32 12 12)" style="stroke: var(--accent-color)" stroke-opacity="0.38" stroke-width="0.9"/>
+        <path d="M16 7.5c-.8-.9-1.8-1.3-3-1.3-2 0-3.3 1-3.3 2.5 0 1.4 1.1 1.9 3.1 2.4 2 .5 3.4 1.3 3.4 3.2 0 1.9-1.7 3-4.1 3-1.5 0-2.9-.5-3.8-1.4v-2.1c1 .9 2.2 1.5 3.7 1.5 1.9 0 3.1-.8 3.1-2.2 0-1.4-1.1-2-3.1-2.5-2-.5-3.3-1.2-3.3-3 0-1.7 1.5-2.8 3.8-2.8 1.3 0 2.5.4 3.4 1.3v2.1Z" fill="url(#sGradSplash)"/>
+      </svg>
+    </div>
+    <div class="splash-title" data-i18n="app_name"></div>
+    <div class="splash-sub" data-i18n="splash_sub"></div>
+    <div class="progress-track"><div class="progress-fill"></div></div>
+    <div class="progress-label" id="progressLabel">0%</div>
+  </div>
+
+  <div class="app">
+    <header class="titlebar pywebview-drag-region">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="sGradHeader" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" style="stop-color: var(--accent-color)"/>
+                <stop offset="100%" style="stop-color: var(--accent-hover)"/>
+              </linearGradient>
+            </defs>
+            <rect x="1.6" y="1.6" width="20.8" height="20.8" rx="6" style="stroke: var(--accent-color)" stroke-width="1.35"/>
+            <ellipse cx="12" cy="12" rx="8.4" ry="4.5" transform="rotate(-32 12 12)" style="stroke: var(--accent-color)" stroke-opacity="0.38" stroke-width="0.9"/>
+            <path d="M16 7.5c-.8-.9-1.8-1.3-3-1.3-2 0-3.3 1-3.3 2.5 0 1.4 1.1 1.9 3.1 2.4 2 .5 3.4 1.3 3.4 3.2 0 1.9-1.7 3-4.1 3-1.5 0-2.9-.5-3.8-1.4v-2.1c1 .9 2.2 1.5 3.7 1.5 1.9 0 3.1-.8 3.1-2.2 0-1.4-1.1-2-3.1-2.5-2-.5-3.3-1.2-3.3-3 0-1.7 1.5-2.8 3.8-2.8 1.3 0 2.5.4 3.4 1.3v2.1Z" fill="url(#sGradHeader)"/>
+          </svg>
+        </div>
+        <div class="brand-name" data-i18n="app_name"></div>
+    </div>
+
+      <div class="titlebar-right">
+        <div class="status-badge" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusText"></span>
+        </div>
+        <button class="win-btn" id="minimizeBtn" type="button" title="" aria-label="">—</button>
+        <button class="win-btn close" id="closeBtn" type="button" title="" aria-label="">✕</button>
+      </div>
+    </header>
+
+    <div class="update-banner is-hidden" id="updateBanner">
+      <span id="updateText"></span>
+      <button type="button" id="updateDownloadBtn"></button>
+      <button type="button" id="updateLaterBtn"></button>
+    </div>
+
+    <div class="main">
+      <aside class="sidebar">
+        <button class="tab active" id="mainTab" type="button">
+          <span data-i18n="tab_main"></span>
+        </button>
+        <button class="tab" id="sequenceTab" type="button">
+          <span data-i18n="tab_sequence"></span>
+        </button>
+      </aside>
+
+      <main class="workspace">
+        <div class="view" id="mainView">
+          <div class="workspace-head">
+            <h2 data-i18n="title_main"></h2>
+            <p data-i18n="subtitle_main"></p>
+          </div>
+
+          <div class="rows">
+            <div class="row">
+              <div class="row-label" data-i18n="trigger"></div>
+              <button class="key-field is-empty" id="triggerField" type="button" data-slot="trigger"></button>
+              <button class="reset-btn" id="resetTrigger" type="button" data-i18n="reset"></button>
+            </div>
+
+            <div class="row">
+              <div class="row-label" data-i18n="target"></div>
+              <button class="key-field is-empty" id="targetField" type="button" data-slot="target"></button>
+              <button class="reset-btn" id="resetTarget" type="button" data-i18n="reset"></button>
+            </div>
+
+            <div class="row">
+              <div class="row-label" data-i18n="delay_ms"></div>
+              <div class="slider-wrap">
+                <input id="delaySlider" type="range" min="0" max="30" step="1" value="30" aria-label="">
+              </div>
+              <input class="delay-value" id="delayValue" type="text" inputmode="numeric" pattern="[0-9]*" value="30" aria-label="">
+            </div>
+          </div>
+        </div>
+
+        <div class="view is-hidden" id="sequenceView">
+          <div class="workspace-head">
+            <h2 data-i18n="title_sequence"></h2>
+            <p data-i18n="subtitle_sequence"></p>
+          </div>
+
+          <div class="rows">
+            <div class="row">
+              <div class="row-label" data-i18n="seq_trigger"></div>
+              <button class="key-field is-empty" id="seqTriggerField" type="button" data-slot="seqTrigger"></button>
+              <button class="reset-btn" id="resetSeqTrigger" type="button" data-i18n="reset"></button>
+            </div>
+
+            <div class="row">
+              <div class="row-label" data-i18n="first_key"></div>
+              <button class="key-field is-empty" id="firstKeyField" type="button" data-slot="firstKey"></button>
+              <button class="reset-btn" id="resetFirstKey" type="button" data-i18n="reset"></button>
+            </div>
+
+            <div class="row">
+              <div class="row-label" data-i18n="second_key"></div>
+              <button class="key-field is-empty" id="secondKeyField" type="button" data-slot="secondKey"></button>
+              <button class="reset-btn" id="resetSecondKey" type="button" data-i18n="reset"></button>
+            </div>
+
+            <div class="row">
+              <div class="row-label" data-i18n="seq_delay_between"></div>
+              <div class="slider-wrap">
+                <input id="seqDelaySlider" type="range" min="5" max="50" step="1" value="10" aria-label="">
+              </div>
+              <input class="delay-value" id="seqDelayValue" type="text" inputmode="numeric" pattern="[0-9]*" value="10" aria-label="">
+            </div>
+
+            <div class="row">
+              <div class="row-label" data-i18n="seq_delay_before_repeat"></div>
+              <div class="slider-wrap">
+                <input id="seqRepeatSlider" type="range" min="70" max="150" step="1" value="70" aria-label="">
+              </div>
+              <input class="delay-value" id="seqRepeatValue" type="text" inputmode="numeric" pattern="[0-9]*" value="70" aria-label="">
+            </div>
+          </div>
+        </div>
+
+        <div class="view is-hidden" id="settingsView">
+          <div class="settings-head">
+            <h2 data-i18n="settings_title"></h2>
+            <p data-i18n="settings_subtitle"></p>
+          </div>
+
+          <div class="settings-grid">
+            <div class="settings-label" data-i18n="accent_label"></div>
+            <div class="color-options">
+              <button class="color-card is-selected" type="button" data-accent="purple">
+                <span class="color-swatch" aria-hidden="true"></span>
+                <span data-i18n="color_purple"></span>
+              </button>
+              <button class="color-card" type="button" data-accent="red">
+                <span class="color-swatch" aria-hidden="true"></span>
+                <span data-i18n="color_red"></span>
+              </button>
+              <button class="color-card" type="button" data-accent="pink">
+                <span class="color-swatch" aria-hidden="true"></span>
+                <span data-i18n="color_pink"></span>
+              </button>
+            </div>
+            <div class="repo-row">
+              <input class="repo-input" id="updateRepoInput" type="text" placeholder="https://github.com/user/repo" aria-label="" data-i18n-aria="update_repo_aria">
+              <button class="repo-check" id="checkUpdateBtn" type="button" data-i18n="update_check"></button>
+            </div>
+            <div class="settings-note" data-i18n="settings_note"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <footer class="footer">
+      <button class="footer-nav" id="settingsBtn" type="button" data-i18n="tab_settings"></button>
+      <span class="footer-status" id="footerHint" aria-live="polite"></span>
+      <div class="footer-right">
+        <button class="save-btn" id="saveBtn" type="button" data-i18n="save"></button>
+        <button class="toggle" id="macroToggle" type="button" role="switch" aria-checked="false" aria-label="">
+          <span class="toggle-thumb" aria-hidden="true"></span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        statusText: $("statusText"),
+        triggerField: $("triggerField"),
+        targetField: $("targetField"),
+        resetTrigger: $("resetTrigger"),
+        resetTarget: $("resetTarget"),
+        delaySlider: $("delaySlider"),
+        delayValue: $("delayValue"),
+        footerHint: $("footerHint"),
+        settingsBtn: $("settingsBtn"),
+        mainTab: $("mainTab"),
+        sequenceTab: $("sequenceTab"),
+        mainView: $("mainView"),
+        sequenceView: $("sequenceView"),
+        settingsView: $("settingsView"),
+        seqTriggerField: $("seqTriggerField"),
+        resetSeqTrigger: $("resetSeqTrigger"),
+        firstKeyField: $("firstKeyField"),
+        resetFirstKey: $("resetFirstKey"),
+        secondKeyField: $("secondKeyField"),
+        resetSecondKey: $("resetSecondKey"),
+        seqDelaySlider: $("seqDelaySlider"),
+        seqDelayValue: $("seqDelayValue"),
+        seqRepeatSlider: $("seqRepeatSlider"),
+        seqRepeatValue: $("seqRepeatValue"),
+        saveBtn: $("saveBtn"),
+        toggle: $("macroToggle"),
+        minimizeBtn: $("minimizeBtn"),
+        closeBtn: $("closeBtn"),
+        splash: $("splash"),
+        progressLabel: $("progressLabel"),
+        updateBanner: $("updateBanner"),
+        updateText: $("updateText"),
+        updateDownloadBtn: $("updateDownloadBtn"),
+        updateLaterBtn: $("updateLaterBtn"),
+        updateRepoInput: $("updateRepoInput"),
+        checkUpdateBtn: $("checkUpdateBtn"),
+      };
+
+      const THEMES = {
+        purple: {
+          color: "#8b5cf6",
+          hover: "#6d28d9",
+          glow: "rgba(139, 92, 246, 0.45)",
+          soft: "rgba(139, 92, 246, 0.14)",
+          border: "rgba(139, 92, 246, 0.32)",
+          faint: "rgba(139, 92, 246, 0.06)",
+          text: "#c4b5fd",
+        },
+        red: {
+          color: "#ef4444",
+          hover: "#dc2626",
+          glow: "rgba(239, 68, 68, 0.45)",
+          soft: "rgba(239, 68, 68, 0.14)",
+          border: "rgba(239, 68, 68, 0.32)",
+          faint: "rgba(239, 68, 68, 0.06)",
+          text: "#fca5a5",
+        },
+        pink: {
+          color: "#ec4899",
+          hover: "#db2777",
+          glow: "rgba(236, 72, 153, 0.45)",
+          soft: "rgba(236, 72, 153, 0.14)",
+          border: "rgba(236, 72, 153, 0.32)",
+          faint: "rgba(236, 72, 153, 0.06)",
+          text: "#f9a8d4",
+        },
+      };
+
+      let TEXTS = {};
+
+      const state = {
+        trigger: "",
+        target: "",
+        delay: 30,
+        accent: "purple",
+        seqTrigger: "",
+        firstKey: "",
+        secondKey: "",
+        seqDelay: 10,
+        seqRepeat: 70,
+      };
+      let currentView = "main";
+      let lang = "uk";
+      const macroStates = { hold: false, sequence: false };
+      let active = false;
+      let busy = false;
+      let polling = false;
+      let capturing = null;
+      let hintTimer = null;
+      let autoSaveTimer = null;
+      let updateInfo = null;
+
+      const hasBridge = () => Boolean(window.pywebview && window.pywebview.api);
+      const tr = (key) => (TEXTS && TEXTS[key]) || key;
+
+      function applyAccent(name) {
+        const theme = THEMES[name] || THEMES.purple;
+        state.accent = THEMES[name] ? name : "purple";
+        const root = document.documentElement.style;
+        root.setProperty("--accent-color", theme.color);
+        root.setProperty("--accent-hover", theme.hover);
+        root.setProperty("--accent-glow", theme.glow);
+        root.setProperty("--accent-soft", theme.soft);
+        root.setProperty("--accent-border", theme.border);
+        root.setProperty("--accent-faint", theme.faint);
+        root.setProperty("--accent-text", theme.text);
+
+        document.querySelectorAll(".color-card").forEach((card) => {
+          card.classList.toggle("is-selected", card.dataset.accent === state.accent);
+        });
+      }
+
+      function applyTexts(texts) {
+        TEXTS = texts || {};
+        document.documentElement.lang = "uk";
+        if (TEXTS.app_name) document.title = TEXTS.app_name;
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (TEXTS[key] !== undefined) el.textContent = TEXTS[key];
+        });
+
+        els.minimizeBtn.title = tr("minimize_title");
+        els.minimizeBtn.setAttribute("aria-label", tr("minimize_title"));
+        els.closeBtn.title = tr("close_title");
+        els.closeBtn.setAttribute("aria-label", tr("close_title"));
+        updateToggle();
+        els.delaySlider.setAttribute("aria-label", tr("delay_ms_aria"));
+        els.delayValue.setAttribute("aria-label", tr("delay_ms_aria"));
+        els.seqDelaySlider.setAttribute("aria-label", tr("seq_delay_between_aria"));
+        els.seqDelayValue.setAttribute("aria-label", tr("seq_delay_between_aria"));
+        els.seqRepeatSlider.setAttribute("aria-label", tr("seq_delay_before_repeat_aria"));
+        els.seqRepeatValue.setAttribute("aria-label", tr("seq_delay_before_repeat_aria"));
+        els.updateDownloadBtn.textContent = tr("update_download");
+        els.updateLaterBtn.textContent = tr("update_later");
+        els.updateRepoInput.setAttribute("aria-label", tr("update_repo_aria"));
+
+        updateStatusText();
+        updateKeyField("trigger");
+        updateKeyField("target");
+        updateKeyField("seqTrigger");
+        updateKeyField("firstKey");
+        updateKeyField("secondKey");
+        clearHint();
+      }
+
+      async function loadTexts() {
+        if (!hasBridge()) return;
+        try {
+          const result = await window.pywebview.api.get_texts();
+          if (result && result.texts) applyTexts(result.texts);
+        } catch (_err) {
+          // Без текстів UI лишається порожнім; API ініціалізується окремо.
+        }
+      }
+
+      function showView(name) {
+        currentView = name;
+        const main = name === "main";
+        const sequence = name === "sequence";
+        const settings = name === "settings";
+
+        els.mainView.classList.toggle("is-hidden", !main);
+        els.sequenceView.classList.toggle("is-hidden", !sequence);
+        els.settingsView.classList.toggle("is-hidden", !settings);
+
+        els.mainTab.classList.toggle("active", main);
+        els.sequenceTab.classList.toggle("active", sequence);
+        els.settingsBtn.classList.toggle("is-active", settings);
+        updateToggle();
+        clearHint();
+      }
+
+      function updateStatusText() {
+        els.statusText.textContent = tr(active ? "status_on" : "status_off");
+      }
+
+      function updateKeyField(slot) {
+        const el = els[slot + "Field"];
+        if (!el || el.classList.contains("is-capturing")) return;
+        const value = state[slot] || "";
+        el.textContent = value ? value.toUpperCase() : tr("empty_key");
+        el.classList.toggle("is-empty", !value);
+      }
+
+      function updateDelayUI() {
+        els.delaySlider.value = String(state.delay);
+        els.delayValue.value = String(state.delay);
+        els.delaySlider.style.setProperty("--fill", (state.delay / 30) * 100 + "%");
+      }
+
+      function updateSequenceDelayUI() {
+        els.seqDelaySlider.value = String(state.seqDelay);
+        els.seqDelayValue.value = String(state.seqDelay);
+        els.seqDelaySlider.style.setProperty("--fill", ((state.seqDelay - 5) / 45) * 100 + "%");
+
+        els.seqRepeatSlider.value = String(state.seqRepeat);
+        els.seqRepeatValue.value = String(state.seqRepeat);
+        els.seqRepeatSlider.style.setProperty("--fill", ((state.seqRepeat - 70) / 80) * 100 + "%");
+      }
+
+      function showHint(text, ms = 1800) {
+        if (hintTimer !== null) window.clearTimeout(hintTimer);
+        els.footerHint.textContent = text;
+        hintTimer = window.setTimeout(() => {
+          els.footerHint.textContent = "";
+          hintTimer = null;
+        }, ms);
+      }
+
+      function clearHint() {
+        if (hintTimer !== null) window.clearTimeout(hintTimer);
+        hintTimer = null;
+        els.footerHint.textContent = "";
+      }
+
+      const holdFields = [
+        "triggerField",
+        "targetField",
+        "resetTrigger",
+        "resetTarget",
+        "delaySlider",
+        "delayValue",
+      ];
+
+      const sequenceFields = [
+        "seqTriggerField",
+        "resetSeqTrigger",
+        "firstKeyField",
+        "resetFirstKey",
+        "secondKeyField",
+        "resetSecondKey",
+        "seqDelaySlider",
+        "seqDelayValue",
+        "seqRepeatSlider",
+        "seqRepeatValue",
+      ];
+
+      function setFieldsDisabled(names, disabled) {
+        names.forEach((name) => {
+          const el = els[name];
+          if (el) el.disabled = disabled;
+        });
+      }
+
+      function setActive(states) {
+        if (typeof states === "boolean") {
+          states = { hold: states, sequence: states };
+        }
+        states = states || {};
+
+        macroStates.hold = Boolean(states.hold !== undefined ? states.hold : macroStates.hold);
+        macroStates.sequence = Boolean(states.sequence !== undefined ? states.sequence : macroStates.sequence);
+        active = macroStates.hold || macroStates.sequence;
+
+        document.body.classList.toggle("is-active", active);
+        setFieldsDisabled(holdFields, macroStates.hold);
+        setFieldsDisabled(sequenceFields, macroStates.sequence);
+        updateToggle();
+        updateStatusText();
+
+        if (!active) {
+          document.querySelectorAll(".key-field.is-invalid").forEach((el) => el.classList.remove("is-invalid"));
+        }
+      }
+
+      function syncActive(result) {
+        result = result || {};
+        setActive({
+          hold: typeof result.hold_active === "boolean" ? result.hold_active : macroStates.hold,
+          sequence: typeof result.sequence_active === "boolean" ? result.sequence_active : macroStates.sequence,
+        });
+      }
+
+      function updateToggle() {
+        const key = currentView === "sequence" ? "sequence" : "hold";
+        const isOn = macroStates[key];
+        els.toggle.classList.toggle("is-on", isOn);
+        els.toggle.setAttribute("aria-checked", String(isOn));
+        els.toggle.setAttribute("aria-label", tr(isOn ? "toggle_off_aria" : "toggle_on_aria"));
+      }
+
+      function setBusy(next) {
+        busy = Boolean(next);
+        els.saveBtn.disabled = busy;
+        els.toggle.disabled = busy;
+      }
+
+      function startSplash() {
+        const splashDurationMs = 2850; // ~2.8 секунди + плавне зникнення
+        const startedAt = Date.now();
+        const timer = window.setInterval(() => {
+          const percent = Math.min(100, Math.round(((Date.now() - startedAt) / splashDurationMs) * 100));
+          els.progressLabel.textContent = percent + "%";
+          if (percent >= 100) window.clearInterval(timer);
+        }, 50);
+
+        window.setTimeout(() => {
+          els.splash.classList.add("is-hidden");
+        }, splashDurationMs);
+
+        window.setTimeout(() => {
+          if (els.splash && els.splash.parentNode) els.splash.remove();
+        }, splashDurationMs + 550);
+      }
+
+      async function beginCapture(slot) {
+        const macro = slot === "trigger" || slot === "target" ? "hold" : "sequence";
+        if (macroStates[macro] || busy || capturing) return;
+        capturing = slot;
+
+        const el = els[slot + "Field"];
+        el.classList.add("is-capturing");
+        el.textContent = tr("capturing");
+
+        try {
+          if (!hasBridge()) throw new Error("no bridge");
+
+          const result = await window.pywebview.api.capture_key(slot);
+          if (result && result.ok && result.key) {
+            state[slot] = String(result.key);
+            queueSave();
+          } else if (result && result.error) {
+            showHint(tr("capture_error"), 2200);
+          }
+        } catch (_err) {
+          showHint(tr("capture_error"), 2200);
+        } finally {
+          capturing = null;
+          el.classList.remove("is-capturing");
+          updateKeyField(slot);
+        }
+      }
+
+      function resetSlot(slot) {
+        if (busy) return;
+        state[slot] = "";
+        els[slot + "Field"].classList.remove("is-invalid");
+        updateKeyField(slot);
+        queueSave();
+      }
+
+      function validateKeys() {
+        let valid = true;
+        ["trigger", "target"].forEach((slot) => {
+          const empty = !state[slot];
+          els[slot + "Field"].classList.toggle("is-invalid", empty);
+          if (empty) valid = false;
+        });
+        return valid;
+      }
+
+      async function startMacro() {
+        if (!validateKeys()) {
+          showHint(tr("need_keys"), 2200);
+          return;
+        }
+
+        if (!hasBridge()) {
+          showHint(tr("api_wait"), 2000);
+          return;
+        }
+
+        setBusy(true);
+        try {
+          const result = await window.pywebview.api.start_macro(
+            state.trigger,
+            state.target,
+            String(state.delay)
+          );
+
+          if (result && result.ok) {
+            syncActive({ ...result, hold_active: true });
+            clearHint();
+          } else {
+            syncActive(result);
+            showHint((result && result.error) || tr("need_keys"), 2600);
+          }
+        } catch (err) {
+          showHint(err && err.message ? err.message : tr("capture_error"), 2600);
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      function validateSequence() {
+        let valid = true;
+        ["seqTrigger", "firstKey", "secondKey"].forEach((slot) => {
+          const empty = !state[slot];
+          els[slot + "Field"].classList.toggle("is-invalid", empty);
+          if (empty) valid = false;
+        });
+        return valid;
+      }
+
+      async function startSequence() {
+        if (!validateSequence()) {
+          showHint(tr("need_sequence_keys"), 2200);
+          return;
+        }
+
+        if (!hasBridge()) {
+          showHint(tr("api_wait"), 2000);
+          return;
+        }
+
+        setBusy(true);
+        try {
+          const result = await window.pywebview.api.start_sequence(
+            state.seqTrigger,
+            state.firstKey,
+            state.secondKey,
+            String(state.seqDelay),
+            String(state.seqRepeat)
+          );
+
+          if (result && result.ok) {
+            syncActive({ ...result, sequence_active: true });
+            clearHint();
+          } else {
+            syncActive(result);
+            showHint((result && result.error) || tr("sequence_start_error"), 2600);
+          }
+        } catch (err) {
+          showHint(err && err.message ? err.message : tr("sequence_start_error"), 2600);
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      async function stopMacro(mode) {
+        if (!hasBridge()) {
+          showHint(tr("api_wait"), 2000);
+          return;
+        }
+
+        setBusy(true);
+        try {
+          const result = await window.pywebview.api.stop_macro(mode || "all");
+          syncActive(result);
+          clearHint();
+        } catch (err) {
+          showHint(err && err.message ? err.message : tr("api_wait"), 2600);
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      function toggleMacro() {
+        if (busy) return;
+        const key = currentView === "sequence" ? "sequence" : "hold";
+        if (macroStates[key]) {
+          stopMacro(key);
+        } else if (key === "sequence") {
+          startSequence();
+        } else {
+          startMacro();
+        }
+      }
+
+      function clampInt(value, min, max, fallback) {
+        const parsed = Number(String(value ?? "").replace(/[^\d]/g, ""));
+        return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : fallback;
+      }
+
+      async function saveSettings(showNotice = true) {
+        if (!hasBridge()) {
+          if (showNotice) showHint(tr("api_wait"), 2000);
+          return;
+        }
+
+        try {
+          const result = await window.pywebview.api.save_settings(
+            state.trigger,
+            state.target,
+            String(state.delay),
+            lang,
+            state.accent,
+            state.seqTrigger,
+            state.firstKey,
+            state.secondKey,
+            String(state.seqDelay),
+            String(state.seqRepeat)
+          );
+          if (showNotice) {
+            showHint(result && result.ok ? tr("saved") : (result && result.error) || tr("api_wait"), 1800);
+          }
+        } catch (_err) {
+          if (showNotice) showHint(tr("api_wait"), 2000);
+        }
+      }
+
+      function queueSave() {
+        if (autoSaveTimer !== null) window.clearTimeout(autoSaveTimer);
+        autoSaveTimer = window.setTimeout(() => {
+          autoSaveTimer = null;
+          saveSettings(false);
+        }, 350);
+      }
+
+      async function loadSettings() {
+        if (!hasBridge()) return;
+        try {
+          const result = await window.pywebview.api.load_settings();
+          const settings = result && result.settings;
+          if (!settings) return;
+
+          state.trigger = String(settings.trigger || "");
+          state.target = String(settings.target || "");
+          state.seqTrigger = String(settings.seq_trigger || "");
+          state.firstKey = String(settings.first_key || "");
+          state.secondKey = String(settings.second_key || "");
+
+          state.delay = clampInt(settings.delay, 0, 30, 30);
+          state.seqDelay = clampInt(settings.delay_between_ms, 5, 50, 10);
+          state.seqRepeat = clampInt(settings.delay_before_repeat_ms, 70, 150, 70);
+
+          applyAccent(settings.accent || "purple");
+          updateDelayUI();
+          updateSequenceDelayUI();
+          updateKeyField("trigger");
+          updateKeyField("target");
+          updateKeyField("seqTrigger");
+          updateKeyField("firstKey");
+          updateKeyField("secondKey");
+        } catch (_err) {
+          // Початкові значення вже виставлені нижче.
+        }
+      }
+
+      function hideUpdateBanner() {
+        els.updateBanner.classList.add("is-hidden");
+      }
+
+      function showUpdateBanner(info) {
+        updateInfo = info;
+        const version = info && info.version ? ` (${info.version})` : "";
+        const notes = info && info.notes ? ` — ${info.notes}` : "";
+        els.updateText.textContent = tr("update_available") + version + notes;
+        els.updateBanner.classList.remove("is-hidden");
+      }
+
+      async function loadUpdateConfig() {
+        if (!hasBridge()) return;
+        try {
+          const result = await window.pywebview.api.get_update_config();
+          const config = result && result.config;
+          if (config && config.repo_url) {
+            els.updateRepoInput.value = String(config.repo_url);
+          }
+        } catch (_err) {
+          // Джерело оновлень не налаштоване.
+        }
+      }
+
+      async function saveUpdateConfig() {
+        if (!hasBridge()) return;
+        try {
+          await window.pywebview.api.set_update_config(els.updateRepoInput.value.trim());
+          showHint(tr("update_config_saved"), 1800);
+        } catch (_err) {
+          showHint(tr("api_wait"), 2000);
+        }
+      }
+
+      async function checkForUpdate(manual = false) {
+        if (!hasBridge()) return;
+        try {
+          const info = await window.pywebview.api.check_update();
+
+          if (!info || info.status === "not_configured") {
+            if (manual) showHint(tr("update_not_configured"), 2600);
+            return;
+          }
+          if (!info.ok) {
+            if (manual) showHint(info.error || tr("update_error"), 2600);
+            return;
+          }
+          if (!info.available) {
+            hideUpdateBanner();
+            if (manual) showHint(tr("update_up_to_date"), 2200);
+            return;
+          }
+          if (info.snoozed) {
+            hideUpdateBanner();
+            return;
+          }
+
+          showUpdateBanner(info);
+        } catch (_err) {
+          if (manual) showHint(tr("update_error"), 2600);
+        }
+      }
+
+      async function downloadUpdate() {
+        if (!hasBridge()) return;
+        showHint(tr("update_downloading"), 4000);
+        try {
+          const result = await window.pywebview.api.download_update();
+          if (result && result.ok) {
+            showHint(tr("update_restarting"), 6000);
+            hideUpdateBanner();
+            window.setTimeout(() => {
+              if (hasBridge()) window.pywebview.api.close_window();
+            }, 900);
+          } else {
+            showHint((result && result.error) || tr("update_error"), 3000);
+          }
+        } catch (_err) {
+          showHint(tr("update_error"), 3000);
+        }
+      }
+
+      async function laterUpdate() {
+        hideUpdateBanner();
+        if (hasBridge()) {
+          try { await window.pywebview.api.snooze_update(); } catch (_err) { /* ignore */ }
+        }
+      }
+
+      async function pollStatus() {
+        if (polling || busy || !hasBridge()) return;
+        polling = true;
+        try {
+          const status = await window.pywebview.api.get_status();
+          if (!status) return;
+
+          syncActive(status);
+
+          if (status.error) {
+            showHint(status.error, 2800);
+          }
+        } catch (_err) {
+          // Тимчасові помилки bridge не показуємо.
+        } finally {
+          polling = false;
+        }
+      }
+
+      // ------------------------------------------------------------- events
+
+    // Мовний перемикач видалено.
+      els.mainTab.addEventListener("click", () => showView("main"));
+      els.sequenceTab.addEventListener("click", () => showView("sequence"));
+      els.settingsBtn.addEventListener("click", () => showView("settings"));
+
+      document.querySelectorAll(".color-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          applyAccent(card.dataset.accent);
+          queueSave();
+        });
+      });
+
+      els.triggerField.addEventListener("click", () => beginCapture("trigger"));
+      els.targetField.addEventListener("click", () => beginCapture("target"));
+      els.resetTrigger.addEventListener("click", () => resetSlot("trigger"));
+      els.resetTarget.addEventListener("click", () => resetSlot("target"));
+
+      els.seqTriggerField.addEventListener("click", () => beginCapture("seqTrigger"));
+      els.firstKeyField.addEventListener("click", () => beginCapture("firstKey"));
+      els.secondKeyField.addEventListener("click", () => beginCapture("secondKey"));
+      els.resetSeqTrigger.addEventListener("click", () => resetSlot("seqTrigger"));
+      els.resetFirstKey.addEventListener("click", () => resetSlot("firstKey"));
+      els.resetSecondKey.addEventListener("click", () => resetSlot("secondKey"));
+
+      els.delaySlider.addEventListener("input", () => {
+        state.delay = Number(els.delaySlider.value);
+        els.delayValue.value = String(state.delay);
+        els.delaySlider.style.setProperty("--fill", (state.delay / 30) * 100 + "%");
+        queueSave();
+      });
+
+      els.delayValue.addEventListener("input", () => {
+        const digits = els.delayValue.value.replace(/[^\d]/g, "");
+        els.delayValue.value = digits;
+        if (digits === "") return;
+        state.delay = Math.min(30, Math.max(0, Number(digits)));
+        els.delayValue.value = String(state.delay);
+        els.delaySlider.value = String(state.delay);
+        els.delaySlider.style.setProperty("--fill", (state.delay / 30) * 100 + "%");
+        queueSave();
+      });
+
+      els.delayValue.addEventListener("blur", () => {
+        els.delayValue.value = String(state.delay);
+      });
+
+      els.seqDelaySlider.addEventListener("input", () => {
+        state.seqDelay = Number(els.seqDelaySlider.value);
+        els.seqDelayValue.value = String(state.seqDelay);
+        els.seqDelaySlider.style.setProperty("--fill", ((state.seqDelay - 5) / 45) * 100 + "%");
+        queueSave();
+      });
+
+      els.seqDelayValue.addEventListener("input", () => {
+        const digits = els.seqDelayValue.value.replace(/[^\d]/g, "");
+        els.seqDelayValue.value = digits;
+        if (digits === "") return;
+        state.seqDelay = Math.min(50, Math.max(5, Number(digits)));
+        els.seqDelayValue.value = String(state.seqDelay);
+        els.seqDelaySlider.value = String(state.seqDelay);
+        els.seqDelaySlider.style.setProperty("--fill", ((state.seqDelay - 5) / 45) * 100 + "%");
+        queueSave();
+      });
+
+      els.seqDelayValue.addEventListener("blur", () => {
+        els.seqDelayValue.value = String(state.seqDelay);
+      });
+
+      els.seqRepeatSlider.addEventListener("input", () => {
+        state.seqRepeat = Number(els.seqRepeatSlider.value);
+        els.seqRepeatValue.value = String(state.seqRepeat);
+        els.seqRepeatSlider.style.setProperty("--fill", ((state.seqRepeat - 70) / 80) * 100 + "%");
+        queueSave();
+      });
+
+      els.seqRepeatValue.addEventListener("input", () => {
+        const digits = els.seqRepeatValue.value.replace(/[^\d]/g, "");
+        els.seqRepeatValue.value = digits;
+        if (digits === "") return;
+        state.seqRepeat = Math.min(150, Math.max(70, Number(digits)));
+        els.seqRepeatValue.value = String(state.seqRepeat);
+        els.seqRepeatSlider.value = String(state.seqRepeat);
+        els.seqRepeatSlider.style.setProperty("--fill", ((state.seqRepeat - 70) / 80) * 100 + "%");
+        queueSave();
+      });
+
+      els.seqRepeatValue.addEventListener("blur", () => {
+        els.seqRepeatValue.value = String(state.seqRepeat);
+      });
+
+      els.saveBtn.addEventListener("click", () => saveSettings(true));
+      els.toggle.addEventListener("click", toggleMacro);
+      els.updateDownloadBtn.addEventListener("click", downloadUpdate);
+      els.updateLaterBtn.addEventListener("click", laterUpdate);
+      els.checkUpdateBtn.addEventListener("click", async () => {
+        await saveUpdateConfig();
+        await checkForUpdate(true);
+      });
+      els.updateRepoInput.addEventListener("blur", saveUpdateConfig);
+      els.updateRepoInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          saveUpdateConfig().then(() => checkForUpdate(true));
+        }
+      });
+      els.minimizeBtn.addEventListener("click", async () => {
+        if (hasBridge()) await window.pywebview.api.minimize_window();
+      });
+      els.closeBtn.addEventListener("click", async () => {
+        if (hasBridge()) {
+          await saveSettings(false);
+          await window.pywebview.api.close_window();
+        }
+      });
+
+      window.addEventListener("pywebviewready", async () => {
+        await loadTexts();
+        loadSettings();
+        loadUpdateConfig();
+        pollStatus();
+        checkForUpdate(false);
+      });
+
+      window.setInterval(pollStatus, 800);
+      window.setInterval(() => checkForUpdate(false), 6 * 60 * 60 * 1000);
+
+      applyAccent("purple");
+      updateDelayUI();
+      updateSequenceDelayUI();
+      setActive(false);
+      setBusy(false);
+      startSplash();
+    })();
+  </script>
+</body>
+</html>

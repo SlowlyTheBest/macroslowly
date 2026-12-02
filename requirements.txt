@@ -1,0 +1,2 @@
+pywebview>=6.0,<7
+keyboard>=0.13.5
