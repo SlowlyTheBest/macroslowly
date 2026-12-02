@@ -15,10 +15,10 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 
 DEFAULT_CONFIG: dict[str, Any] = {
-    "repo_url": "https://github.com/USER/REPO",
+    "repo_url": "https://github.com/SlowlyTheBest/macroslowly",
     "include_prerelease": False,
     "asset_name": "macro_app.exe",
     "check_interval_hours": 6,
@@ -49,6 +49,9 @@ def load_config() -> dict[str, Any]:
             raise ValueError("Некоректний формат конфігурації оновлень.")
         config = dict(DEFAULT_CONFIG)
         config.update(raw)
+        # Старі/stub-конфігурації автоматично отримують робоче джерело.
+        if not is_configured(str(config.get("repo_url", ""))):
+            config["repo_url"] = DEFAULT_CONFIG["repo_url"]
         return config
     except Exception:
         return dict(DEFAULT_CONFIG)
