@@ -75,6 +75,7 @@ TEXTS = {
     "update_not_configured": "Вкажіть GitHub-репозиторій у налаштуваннях.",
     "update_up_to_date": "У вас актуальна версія.",
     "update_downloading": "Завантаження оновлення…",
+    "update_installing": "Запускається інсталятор оновлення…",
     "update_restarting": "Оновлення завантажено. Програма перезапуститься.",
     "update_error": "Не вдалося перевірити оновлення.",
     "update_config_saved": "Джерело оновлень збережено.",

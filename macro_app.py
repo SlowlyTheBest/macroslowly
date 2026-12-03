@@ -39,8 +39,9 @@ from ui_texts import TEXTS
 from updates import APP_VERSION, check as check_update_source
 from updates import download as download_update_file
 from updates import is_snoozed, load_config as load_update_config
-from updates import prepare_replacement, snooze as snooze_update
+from updates import snooze as snooze_update
 from updates import save_config as save_update_config
+from updates import start_update
 
 
 # ============================================================================
@@ -1235,9 +1236,10 @@ class MacroApi:
             config = load_update_config()
             repo_url = str(config.get("repo_url", "") or "")
             include_prerelease = bool(config.get("include_prerelease", False))
+            asset_name = str(config.get("asset_name", "") or "")
 
             try:
-                result = check_update_source(repo_url, include_prerelease)
+                result = check_update_source(repo_url, include_prerelease, asset_name)
             except Exception as exc:
                 return {"ok": False, "error": str(exc)}
 
@@ -1252,23 +1254,27 @@ class MacroApi:
             return {"ok": True}
 
     def download_update(self) -> dict[str, object]:
-        """Завантажує новий exe і готує заміну після виходу програми."""
+        """Завантажує інсталятор і запускає його після виходу програми."""
         with self._lock:
             config = load_update_config()
             repo_url = str(config.get("repo_url", "") or "")
             include_prerelease = bool(config.get("include_prerelease", False))
+            asset_name = str(config.get("asset_name", "") or "")
 
             try:
-                info = check_update_source(repo_url, include_prerelease)
+                info = check_update_source(repo_url, include_prerelease, asset_name)
                 if not info.get("download_url"):
                     raise ValueError("Немає посилання на завантаження.")
 
-                new_exe = download_update_file(str(info["download_url"]))
-                prepare_replacement(new_exe)
+                new_file = download_update_file(
+                    str(info["download_url"]),
+                    str(info.get("asset_name", "") or ""),
+                )
+                mode = start_update(new_file)
             except Exception as exc:
                 return {"ok": False, "error": str(exc)}
 
-            return {"ok": True, "restart_pending": True}
+            return {"ok": True, "restart_pending": True, "mode": mode}
 
     def _status_payload(self) -> dict[str, bool]:
         return {

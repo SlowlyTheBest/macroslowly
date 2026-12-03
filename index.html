@@ -1478,7 +1478,10 @@
         try {
           const result = await window.pywebview.api.download_update();
           if (result && result.ok) {
-            showHint(tr("update_restarting"), 6000);
+            const message = result.mode === "installer"
+              ? tr("update_installing")
+              : tr("update_restarting");
+            showHint(message, 6000);
             hideUpdateBanner();
             window.setTimeout(() => {
               if (hasBridge()) window.pywebview.api.close_window();
